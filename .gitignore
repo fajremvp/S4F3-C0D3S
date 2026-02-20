@@ -1,29 +1,35 @@
-# Compiled class file
+# Compiled class files
 *.class
 
-# Log file
+# Log files
 *.log
 
-# BlueJ files
-*.ctxt
-
-# Mobile Tools for Java (J2ME)
-.mtj.tmp/
-
-# Package Files #
+# Package Files
 *.jar
 *.war
-*.nar
 *.ear
 *.zip
 *.tar.gz
 *.rar
 
-# virtual machine crash logs, see http://www.java.com/en/download/help/error_hotspot.xml
+# JVM Crash logs
 hs_err_pid*
 replay_pid*
 
-# Directories to ignore
+# ==========================================
+# BOAS PRÁTICAS: Ignorar Build e Metadados
+# ==========================================
+
+# Diretório de build do Maven
+target/
+
+# Metadados de IDE e LSP (JDTLS/Eclipse)
+.classpath
+.project
+.settings/
+.apt_generated/
+.factorypath
+
+# Diretórios de dados locais e binários antigos
 bin/
 dados/
-READMEresources/

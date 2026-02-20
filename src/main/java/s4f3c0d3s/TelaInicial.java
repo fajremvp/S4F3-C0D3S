@@ -6,7 +6,6 @@
  * Licensed under the MIT License
  */
 
-
 package s4f3c0d3s;
 
 import java.awt.BorderLayout;
@@ -68,21 +67,21 @@ public class TelaInicial extends JFrame {
 
     private ResourceBundle bundle;
     private Preferences prefs = Preferences.userRoot().node("s4f3c0d3s");
-    
+
     public TelaInicial() {
-    	
-    	ImageIcon iconeJanela = new ImageIcon(getClass().getResource("/logoBarraDeTarefas.png"));
+
+        ImageIcon iconeJanela = new ImageIcon(getClass().getResource("/logoBarraDeTarefas.png"));
         setIconImage(iconeJanela.getImage());
-        
+
         if (prefs.get("language", null) == null) {
             prefs.put("language", "en");
         }
-    	
+
         Color corFundo = new Color(245, 245, 245);
         Color corTexto = Color.BLACK;
         Color corBotaoFundo = new Color(230, 230, 230);
         Color corBotaoTexto = Color.BLACK;
-        
+
         String lang = prefs.get("language", "en"); // Valor padrão é en
         Locale locale = lang.equals("en") ? new Locale("en") : new Locale("pt");
         bundle = ResourceBundle.getBundle("messages", locale);
@@ -98,25 +97,26 @@ public class TelaInicial extends JFrame {
             chooser.setDialogTitle(bundle.getString("titulo.selecionarDiretorioDados"));
             chooser.setFileSelectionMode(JFileChooser.DIRECTORIES_ONLY);
             SwingUtilities.invokeLater(() -> {
-    	        chooser.getRootPane().setDefaultButton(null);
-    	    });
+                chooser.getRootPane().setDefaultButton(null);
+            });
             int result = chooser.showOpenDialog(this);
             if (result == JFileChooser.APPROVE_OPTION) {
-            	File selectedDir = chooser.getSelectedFile();
-            	File pastaRaiz = new File(selectedDir, "S4F3-C0D3S");
-            	pastaDados = new File(pastaRaiz, "dados");
+                File selectedDir = chooser.getSelectedFile();
+                File pastaRaiz = new File(selectedDir, "S4F3-C0D3S");
+                pastaDados = new File(pastaRaiz, "dados");
 
-            	pastaDados.mkdirs(); // Cria S4F3-C0D3S/dados (ambos se não existirem)
-            	prefs.put("dadosPath", pastaDados.getAbsolutePath());
+                pastaDados.mkdirs(); // Cria S4F3-C0D3S/dados (ambos se não existirem)
+                prefs.put("dadosPath", pastaDados.getAbsolutePath());
             } else {
-            	JOptionPane.showMessageDialog(this,
-            		    bundle.getString("mensagem.diretorioNaoSelecionado"),
-            		    bundle.getString("titulo.atencao"), JOptionPane.PLAIN_MESSAGE);
+                JOptionPane.showMessageDialog(this,
+                        bundle.getString("mensagem.diretorioNaoSelecionado"),
+                        bundle.getString("titulo.atencao"), JOptionPane.PLAIN_MESSAGE);
                 System.exit(0);
             }
         } else {
             pastaDados = new File(dadosPath);
-            if (!pastaDados.exists()) pastaDados.mkdirs();
+            if (!pastaDados.exists())
+                pastaDados.mkdirs();
         }
 
         JPanel painel = new JPanel();
@@ -136,22 +136,29 @@ public class TelaInicial extends JFrame {
         campoSenha.setBackground(Color.WHITE);
         campoSenha.setBorder(BorderFactory.createCompoundBorder(
                 BorderFactory.createLineBorder(Color.BLACK),
-                BorderFactory.createEmptyBorder(5, 5, 5, 28)
-        ));
+                BorderFactory.createEmptyBorder(5, 5, 5, 28)));
 
         placeholderLabel = new JLabel(bundle.getString("label.senha"));
         placeholderLabel.setForeground(Color.GRAY);
         placeholderLabel.setEnabled(false);
 
         campoSenha.getDocument().addDocumentListener(new javax.swing.event.DocumentListener() {
-            public void insertUpdate(javax.swing.event.DocumentEvent e) { verificar(); }
-            public void removeUpdate(javax.swing.event.DocumentEvent e) { verificar(); }
-            public void changedUpdate(javax.swing.event.DocumentEvent e) { verificar(); }
+            public void insertUpdate(javax.swing.event.DocumentEvent e) {
+                verificar();
+            }
+
+            public void removeUpdate(javax.swing.event.DocumentEvent e) {
+                verificar();
+            }
+
+            public void changedUpdate(javax.swing.event.DocumentEvent e) {
+                verificar();
+            }
 
             private void verificar() {
-            	char[] senhaChars = campoSenha.getPassword();
-            	placeholderLabel.setVisible(senhaChars.length == 0);
-            	Arrays.fill(senhaChars, '\0');
+                char[] senhaChars = campoSenha.getPassword();
+                placeholderLabel.setVisible(senhaChars.length == 0);
+                Arrays.fill(senhaChars, '\0');
             }
         });
 
@@ -164,30 +171,30 @@ public class TelaInicial extends JFrame {
         int margem = (larguraPane - larguraCampo) / 2;
         campoSenha.setBounds(margem, 0, larguraCampo, 30);
         placeholderLabel.setBounds(margem + 5, 0, larguraCampo - 5, 30);
-        
+
         ImageIcon iconMostrarOriginal = new ImageIcon(getClass().getResource("/esconderTemaClaro.png"));
         ImageIcon iconEsconderOriginal = new ImageIcon(getClass().getResource("/verTemaClaro.png"));
 
-        ImageIcon iconeMostrar = new ImageIcon(iconMostrarOriginal.getImage().getScaledInstance(18, 18, Image.SCALE_SMOOTH));
-        ImageIcon iconeEsconder = new ImageIcon(iconEsconderOriginal.getImage().getScaledInstance(18, 18, Image.SCALE_SMOOTH));
-
+        ImageIcon iconeMostrar = new ImageIcon(
+                iconMostrarOriginal.getImage().getScaledInstance(18, 18, Image.SCALE_SMOOTH));
+        ImageIcon iconeEsconder = new ImageIcon(
+                iconEsconderOriginal.getImage().getScaledInstance(18, 18, Image.SCALE_SMOOTH));
 
         JButton botaoOlho = new JButton(iconeMostrar);
         botaoOlho.setBounds(margem + larguraCampo - 30, 0, 30, 30);
         botaoOlho.setBorderPainted(false);
         botaoOlho.setContentAreaFilled(false);
         botaoOlho.setFocusPainted(false);
-        
+
         botaoOlho.addActionListener(e -> {
             senhaVisivel = !senhaVisivel;
             campoSenha.setEchoChar(senhaVisivel ? (char) 0 : '•');
             botaoOlho.setIcon(senhaVisivel ? iconeEsconder : iconeMostrar);
         });
 
-
         layeredPane.add(campoSenha, Integer.valueOf(1));
         layeredPane.add(placeholderLabel, Integer.valueOf(2));
-        
+
         layeredPane.add(botaoOlho, Integer.valueOf(3));
 
         JPanel painelSenha = new JPanel();
@@ -200,7 +207,7 @@ public class TelaInicial extends JFrame {
         JButton botaoCriarSenha = new JButton(bundle.getString("botao.criar"));
         JButton botaoImportarCofre = new JButton(bundle.getString("botao.importar"));
         JButton botaoSobre = new JButton(bundle.getString("botao.sobre"));
-        
+
         JButton botaoAlterarDiretorio = new JButton(bundle.getString("botao.alterarDiretorio"));
         botaoAlterarDiretorio.setBackground(corBotaoFundo);
         botaoAlterarDiretorio.setForeground(corBotaoTexto);
@@ -208,30 +215,30 @@ public class TelaInicial extends JFrame {
         botaoAlterarDiretorio.addActionListener(e -> {
             String caminhoAtual = pastaDados.getAbsolutePath();
             int resposta = JOptionPane.showConfirmDialog(this,
-                "Diretório atual:\n" + caminhoAtual + "\n\nDeseja alterar o diretório de dados?",
-                bundle.getString("titulo.aviso"),
-                JOptionPane.YES_NO_OPTION,
-                JOptionPane.PLAIN_MESSAGE
-            );
+                    "Diretório atual:\n" + caminhoAtual + "\n\nDeseja alterar o diretório de dados?",
+                    bundle.getString("titulo.aviso"),
+                    JOptionPane.YES_NO_OPTION,
+                    JOptionPane.PLAIN_MESSAGE);
 
             if (resposta == JOptionPane.YES_OPTION) {
                 JFileChooser chooser = new JFileChooser();
                 chooser.setDialogTitle(bundle.getString("titulo.selecionarDiretorioDados"));
                 chooser.setFileSelectionMode(JFileChooser.DIRECTORIES_ONLY);
                 SwingUtilities.invokeLater(() -> {
-        	        chooser.getRootPane().setDefaultButton(null);
-        	    });
+                    chooser.getRootPane().setDefaultButton(null);
+                });
                 int res = chooser.showOpenDialog(this);
                 if (res == JFileChooser.APPROVE_OPTION) {
-                	File novoDir = chooser.getSelectedFile();
-                	File novaRaiz = new File(novoDir, "S4F3-C0D3S");
-                	File novaPastaDados = new File(novaRaiz, "dados");
+                    File novoDir = chooser.getSelectedFile();
+                    File novaRaiz = new File(novoDir, "S4F3-C0D3S");
+                    File novaPastaDados = new File(novaRaiz, "dados");
                     novaPastaDados.mkdir();
                     prefs.put("dadosPath", novaPastaDados.getAbsolutePath());
                     this.pastaDados = novaPastaDados;
                     JOptionPane.showMessageDialog(this,
-                        bundle.getString("mensagem.diretorioAlteradoSucesso").replace("{0}", novaPastaDados.getAbsolutePath()),
-                        bundle.getString("titulo.sucesso"), JOptionPane.PLAIN_MESSAGE);
+                            bundle.getString("mensagem.diretorioAlteradoSucesso").replace("{0}",
+                                    novaPastaDados.getAbsolutePath()),
+                            bundle.getString("titulo.sucesso"), JOptionPane.PLAIN_MESSAGE);
                 }
             }
         });
@@ -251,11 +258,10 @@ public class TelaInicial extends JFrame {
         botaoAcessar.addActionListener(e -> acessarCofre());
         botaoCriarSenha.addActionListener(e -> criarNovoCofre());
         botaoImportarCofre.addActionListener(e -> importarCofre());
-        botaoSobre.addActionListener(e ->
-        JOptionPane.showMessageDialog(this,
-            bundle.getString("mensagem.sobre"),
-            bundle.getString("botao.sobre"),
-            JOptionPane.PLAIN_MESSAGE));
+        botaoSobre.addActionListener(e -> JOptionPane.showMessageDialog(this,
+                bundle.getString("mensagem.sobre"),
+                bundle.getString("botao.sobre"),
+                JOptionPane.PLAIN_MESSAGE));
 
         JPanel painelBotoesFinais = new JPanel(new BorderLayout());
         painelBotoesFinais.setMaximumSize(new Dimension(600, 40));
@@ -269,9 +275,9 @@ public class TelaInicial extends JFrame {
         painelBotoesFinais.add(centro, BorderLayout.CENTER);
 
         String[] idiomas = {
-        	    bundle.getString("idioma.pt"),
-        	    bundle.getString("idioma.en")
-        	};
+                bundle.getString("idioma.pt"),
+                bundle.getString("idioma.en")
+        };
 
         JComboBox<String> comboLang = new JComboBox<>(idiomas);
 
@@ -280,8 +286,8 @@ public class TelaInicial extends JFrame {
         comboLang.setSelectedItem(idiomaAtual.equals("en") ? "English" : "Português");
 
         comboLang.addActionListener(e -> {
-        	int indiceSelecionado = comboLang.getSelectedIndex();
-        	String novoLang = (indiceSelecionado == 1) ? "en" : "pt";
+            int indiceSelecionado = comboLang.getSelectedIndex();
+            String novoLang = (indiceSelecionado == 1) ? "en" : "pt";
 
             // Salva a nova escolha
             prefs.put("language", novoLang);
@@ -313,15 +319,14 @@ public class TelaInicial extends JFrame {
         setVisible(true);
     }
 
-    
     public TelaInicial(boolean exibirMensagemDesconexao) {
         this();
         if (exibirMensagemDesconexao) {
             SwingUtilities.invokeLater(() -> {
-            	JOptionPane.showMessageDialog(this,
-            		    bundle.getString("mensagem.expirou"),
-            		    bundle.getString("titulo.aviso"),
-            		    JOptionPane.PLAIN_MESSAGE);
+                JOptionPane.showMessageDialog(this,
+                        bundle.getString("mensagem.expirou"),
+                        bundle.getString("titulo.aviso"),
+                        JOptionPane.PLAIN_MESSAGE);
             });
         }
     }
@@ -331,33 +336,34 @@ public class TelaInicial extends JFrame {
         // Verifica se existem cofres no diretório
         if (arquivos == null || arquivos.length == 0) {
             JOptionPane.showMessageDialog(this,
-                bundle.getString("mensagem.semCofres"),
-                bundle.getString("titulo.aviso"),
-                JOptionPane.PLAIN_MESSAGE);
+                    bundle.getString("mensagem.semCofres"),
+                    bundle.getString("titulo.aviso"),
+                    JOptionPane.PLAIN_MESSAGE);
             return;
         }
         // Filtra arquivos válidos (tamanho mínimo)
         List<File> arquivosValidos = new ArrayList<>();
         for (File f : arquivos) {
-            if (f.length() > 16) arquivosValidos.add(f);
+            if (f.length() > 16)
+                arquivosValidos.add(f);
         }
         if (arquivosValidos.isEmpty()) {
             JOptionPane.showMessageDialog(this,
-                bundle.getString("mensagem.semCofresValidos"),
-                bundle.getString("titulo.aviso"),
-                JOptionPane.PLAIN_MESSAGE);
+                    bundle.getString("mensagem.semCofresValidos"),
+                    bundle.getString("titulo.aviso"),
+                    JOptionPane.PLAIN_MESSAGE);
             return;
         }
         // Obtém senha digitada
         char[] senha = campoSenha.getPassword();
         if (senha.length == 0) {
             JOptionPane.showMessageDialog(this,
-                bundle.getString("mensagem.senhaVazia"),
-                bundle.getString("titulo.aviso"),
-                JOptionPane.PLAIN_MESSAGE);
+                    bundle.getString("mensagem.senhaVazia"),
+                    bundle.getString("titulo.aviso"),
+                    JOptionPane.PLAIN_MESSAGE);
             return; // Senha vazia, encerra sem contar tentativa
         }
-        
+
         // SwingWorker para executar tentativa de desbloqueio em background
         SwingWorker<Void, Void> worker = new SwingWorker<>() {
             private List<CofreDesbloqueado> desbloqueados = new ArrayList<>();
@@ -378,7 +384,7 @@ public class TelaInicial extends JFrame {
                         try {
                             chave = CriptografiaUtils.gerarChaveAES(senha, salt);
                             String resultado = CriptografiaUtils.descriptografar(
-                                new String(dados, StandardCharsets.UTF_8), chave);
+                                    new String(dados, StandardCharsets.UTF_8), chave);
                             JsonObject testJson = JsonParser.parseString(resultado).getAsJsonObject();
                             if (testJson.has("registros")) {
                                 desbloqueados.add(new CofreDesbloqueado(arquivo, chave, salt));
@@ -394,23 +400,25 @@ public class TelaInicial extends JFrame {
                 if (desbloqueados.isEmpty() && !arquivosFalhos.isEmpty()) {
                     for (File arquivo : arquivosFalhos) {
                         String msgDestr = registrarTentativa(arquivo);
-                        if (msgDestr != null) mensagensDestruicao.add(msgDestr);
+                        if (msgDestr != null)
+                            mensagensDestruicao.add(msgDestr);
                         // Lê o número de tentativas já usadas
                         File tentativaFile = new File(arquivo.getPath().replace(".enc", ".attempts"));
                         int usadas = 0;
                         if (tentativaFile.exists()) {
-                        	try (BufferedReader br = new BufferedReader(new FileReader(tentativaFile))) {
-                        	    br.readLine(); // Pula o timestamp
-                        	    String linha = br.readLine(); // Lê o contador
-                        	    if (linha != null && linha.matches("\\d+")) {
-                        	        usadas = Integer.parseInt(linha);
-                        	    }
+                            try (BufferedReader br = new BufferedReader(new FileReader(tentativaFile))) {
+                                br.readLine(); // Pula o timestamp
+                                String linha = br.readLine(); // Lê o contador
+                                if (linha != null && linha.matches("\\d+")) {
+                                    usadas = Integer.parseInt(linha);
+                                }
                             } catch (Exception ex) {
                                 ex.printStackTrace();
                             }
                         }
                         int restantes = 10 - usadas;
-                        if (restantes < menorRestante) menorRestante = restantes;
+                        if (restantes < menorRestante)
+                            menorRestante = restantes;
                     }
                 }
                 // Garante delay mínimo de 3 segundos para mitigar ataques de timing
@@ -428,21 +436,23 @@ public class TelaInicial extends JFrame {
                 if (nenhumDesbloqueado && !arquivosFalhos.isEmpty()) {
                     // Exibe alertas de destruição, se houver
                     if (!mensagensDestruicao.isEmpty()) {
-                        StringBuilder builder = new StringBuilder(bundle.getString("mensagem.cofresDestruidos") + "\n\n");
+                        StringBuilder builder = new StringBuilder(
+                                bundle.getString("mensagem.cofresDestruidos") + "\n\n");
                         for (String msg : mensagensDestruicao) {
                             builder.append("• ").append(msg).append("\n");
                         }
                         JOptionPane.showMessageDialog(TelaInicial.this, builder.toString(),
-                            bundle.getString("titulo.aviso"), JOptionPane.PLAIN_MESSAGE);
+                                bundle.getString("titulo.aviso"), JOptionPane.PLAIN_MESSAGE);
                     }
 
                     // Mostra somente a mensagem de tentativas se ainda restarem cofres
                     File[] restantes = pastaDados.listFiles((dir, name) -> name.endsWith(".enc"));
                     if (restantes != null && restantes.length > 0) {
                         JOptionPane.showMessageDialog(TelaInicial.this,
-                            bundle.getString("mensagem.senhaIncorreta") + "\n" +
-                            bundle.getString("mensagem.tentativasRestantes").replace("{0}", String.valueOf(menorRestante)),
-                            bundle.getString("titulo.erro"), JOptionPane.PLAIN_MESSAGE);
+                                bundle.getString("mensagem.senhaIncorreta") + "\n" +
+                                        bundle.getString("mensagem.tentativasRestantes").replace("{0}",
+                                                String.valueOf(menorRestante)),
+                                bundle.getString("titulo.erro"), JOptionPane.PLAIN_MESSAGE);
                     }
 
                     Arrays.fill(senha, '\0');
@@ -455,9 +465,9 @@ public class TelaInicial extends JFrame {
                 } else if (desbloqueados.size() > 1) {
                     CofreDesbloqueado[] opcoes = desbloqueados.toArray(new CofreDesbloqueado[0]);
                     CofreDesbloqueado escolha = (CofreDesbloqueado) JOptionPane.showInputDialog(
-                        TelaInicial.this, bundle.getString("mensagem.multiplosCofres"),
-                        bundle.getString("titulo.selecioneCofre"), JOptionPane.PLAIN_MESSAGE,
-                        null, opcoes, opcoes[0]);
+                            TelaInicial.this, bundle.getString("mensagem.multiplosCofres"),
+                            bundle.getString("titulo.selecioneCofre"), JOptionPane.PLAIN_MESSAGE,
+                            null, opcoes, opcoes[0]);
                     if (escolha != null) {
                         selecionado = escolha;
                     } else {
@@ -467,8 +477,8 @@ public class TelaInicial extends JFrame {
                 }
                 // Exibe mensagem de acesso permitido
                 JOptionPane.showMessageDialog(TelaInicial.this,
-                    bundle.getString("mensagem.acessoPermitido"),
-                    bundle.getString("titulo.sucesso"), JOptionPane.PLAIN_MESSAGE);
+                        bundle.getString("mensagem.acessoPermitido"),
+                        bundle.getString("titulo.sucesso"), JOptionPane.PLAIN_MESSAGE);
                 dispose();
                 try {
                     // Abre o cofre selecionado
@@ -477,7 +487,8 @@ public class TelaInicial extends JFrame {
                     cofre.salvar();
                     // Reseta contador de tentativas do cofre aberto para 0
                     byte[] salt = selecionado.salt;
-                    SecretKeySpec chaveHMAC = CriptografiaUtils.gerarChaveHMAC("verificacao_interna".toCharArray(), salt);
+                    SecretKeySpec chaveHMAC = CriptografiaUtils.gerarChaveHMAC("verificacao_interna".toCharArray(),
+                            salt);
                     File attemptsFile = new File(selecionado.arquivo.getPath().replace(".enc", ".attempts"));
                     long ts = System.currentTimeMillis();
                     String base = ts + ":0";
@@ -512,8 +523,7 @@ public class TelaInicial extends JFrame {
 
             // Aponta para o .attempts
             File tentativaFile = new File(
-                arquivo.getPath().replace(".enc", ".attempts")
-            );
+                    arquivo.getPath().replace(".enc", ".attempts"));
             int limite = 10;
 
             // Se não existir, é adulteração: sobrescreve destrói o cofre
@@ -535,8 +545,7 @@ public class TelaInicial extends JFrame {
 
             if (!MessageDigest.isEqual(
                     hmacLido.getBytes("UTF-8"),
-                    hmacEsperado.getBytes("UTF-8")
-                )) {
+                    hmacEsperado.getBytes("UTF-8"))) {
                 return destruirPorAdulteracao(arquivo);
             }
 
@@ -548,11 +557,9 @@ public class TelaInicial extends JFrame {
             }
             prefs.putLong("tsUltimo", ts);
 
-
             if (!MessageDigest.isEqual(
                     hmacLido.getBytes("UTF-8"),
-                    hmacEsperado.getBytes("UTF-8")
-                )) {
+                    hmacEsperado.getBytes("UTF-8"))) {
                 return destruirPorAdulteracao(arquivo);
             }
 
@@ -577,23 +584,22 @@ public class TelaInicial extends JFrame {
             }
             prefs.putLong("tsUltimo", novoTs);
 
-
         } catch (Exception ex) {
             System.err.println("Erro ao registrar tentativa: " + ex.getMessage());
         }
 
         return null;
     }
-    
+
     private String destruirPorAdulteracao(File arquivo) {
         sobrescreverEDeletar(arquivo);
-        
+
         JOptionPane.showMessageDialog(this,
-        		bundle.getString("mensagem.adulteracao") + "\n\n" +
-        				bundle.getString("mensagem.adulteracaoDetalhe").replace("{0}", arquivo.getName()),
-        				bundle.getString("titulo.seguranca"),
-            JOptionPane.PLAIN_MESSAGE);
-        
+                bundle.getString("mensagem.adulteracao") + "\n\n" +
+                        bundle.getString("mensagem.adulteracaoDetalhe").replace("{0}", arquivo.getName()),
+                bundle.getString("titulo.seguranca"),
+                JOptionPane.PLAIN_MESSAGE);
+
         return null;
     }
 
@@ -618,16 +624,20 @@ public class TelaInicial extends JFrame {
 
             boolean deletado = arquivo.delete();
             if (!deletado) {
-                JOptionPane.showMessageDialog(this, bundle.getString("erro.naoDeletado"), "Erro grave", JOptionPane.PLAIN_MESSAGE);
+                JOptionPane.showMessageDialog(this, bundle.getString("erro.naoDeletado"), "Erro grave",
+                        JOptionPane.PLAIN_MESSAGE);
             }
 
             File salt = new File(arquivo.getPath().replace(".enc", ".salt"));
             File attempts = new File(arquivo.getPath().replace(".enc", ".attempts"));
-            if (salt.exists()) salt.delete();
-            if (attempts.exists()) attempts.delete();
+            if (salt.exists())
+                salt.delete();
+            if (attempts.exists())
+                attempts.delete();
 
         } catch (Exception ex) {
-            JOptionPane.showMessageDialog(this, bundle.getString("erro.apagarCofre"), bundle.getString("titulo.erro"), JOptionPane.PLAIN_MESSAGE);
+            JOptionPane.showMessageDialog(this, bundle.getString("erro.apagarCofre"), bundle.getString("titulo.erro"),
+                    JOptionPane.PLAIN_MESSAGE);
         }
     }
 
@@ -650,7 +660,7 @@ public class TelaInicial extends JFrame {
 
     private String timestamp() {
         return java.time.format.DateTimeFormatter.ofPattern("yyyy-MM-dd HH:mm:ss")
-               .format(LocalDateTime.now());
+                .format(LocalDateTime.now());
     }
 
     private void criarNovoCofre() {
@@ -659,9 +669,8 @@ public class TelaInicial extends JFrame {
 
         JTextField campoNome = new JTextField();
         campoNome.setBorder(BorderFactory.createCompoundBorder(
-            BorderFactory.createLineBorder(Color.GRAY),
-            BorderFactory.createEmptyBorder(5, 5, 5, 5)
-        ));
+                BorderFactory.createLineBorder(Color.GRAY),
+                BorderFactory.createEmptyBorder(5, 5, 5, 5)));
         campoNome.setBackground(Color.WHITE);
         campoNome.setBounds(0, 0, 250, 30);
 
@@ -697,22 +706,26 @@ public class TelaInicial extends JFrame {
         painel.add(painelSenha2);
 
         while (true) {
-            int opcao = JOptionPane.showConfirmDialog(this, painel, bundle.getString("titulo.criarCofre"), JOptionPane.OK_CANCEL_OPTION, JOptionPane.PLAIN_MESSAGE);
-            if (opcao != JOptionPane.OK_OPTION) return;
+            int opcao = JOptionPane.showConfirmDialog(this, painel, bundle.getString("titulo.criarCofre"),
+                    JOptionPane.OK_CANCEL_OPTION, JOptionPane.PLAIN_MESSAGE);
+            if (opcao != JOptionPane.OK_OPTION)
+                return;
 
             String nome = campoNome.getText().trim();
             char[] senha1 = campo1.getPassword();
             char[] senha2 = campo2.getPassword();
 
             if (nome.isEmpty() || senha1.length == 0 || senha2.length == 0) {
-                JOptionPane.showMessageDialog(this, bundle.getString("mensagem.preenchaCampos"), bundle.getString("titulo.erro"), JOptionPane.PLAIN_MESSAGE);
+                JOptionPane.showMessageDialog(this, bundle.getString("mensagem.preenchaCampos"),
+                        bundle.getString("titulo.erro"), JOptionPane.PLAIN_MESSAGE);
                 Arrays.fill(senha1, '\0');
                 Arrays.fill(senha2, '\0');
                 continue;
             }
 
             if (!Arrays.equals(senha1, senha2)) {
-                JOptionPane.showMessageDialog(this, bundle.getString("mensagem.senhasNaoCoincidem"), bundle.getString("titulo.erro"), JOptionPane.PLAIN_MESSAGE);
+                JOptionPane.showMessageDialog(this, bundle.getString("mensagem.senhasNaoCoincidem"),
+                        bundle.getString("titulo.erro"), JOptionPane.PLAIN_MESSAGE);
                 Arrays.fill(senha1, '\0');
                 Arrays.fill(senha2, '\0');
                 continue;
@@ -721,13 +734,14 @@ public class TelaInicial extends JFrame {
             String nomeArquivo = nome.toLowerCase().replaceAll("[^a-zA-Z0-9_\\-]", "_");
             File cofreExistente = new File(pastaDados, nomeArquivo + ".enc");
             if (cofreExistente.exists()) {
-                JOptionPane.showMessageDialog(this, bundle.getString("mensagem.nomeCofreExistente"), bundle.getString("titulo.erro"), JOptionPane.PLAIN_MESSAGE);
+                JOptionPane.showMessageDialog(this, bundle.getString("mensagem.nomeCofreExistente"),
+                        bundle.getString("titulo.erro"), JOptionPane.PLAIN_MESSAGE);
                 continue;
             }
 
             try {
                 File novoArquivo = new File(pastaDados, nomeArquivo + ".enc");
-                
+
                 byte[] salt = CriptografiaUtils.gerarSalt();
                 SecretKey chave = CriptografiaUtils.gerarChaveAES(senha1, salt);
 
@@ -735,7 +749,7 @@ public class TelaInicial extends JFrame {
                 Arrays.fill(senha2, '\0');
 
                 CofreManager cofre = new CofreManager(novoArquivo, chave, salt);
-                cofre.getHistorico().add(timestamp() + " " +  bundle.getString("historico.cofreCriado"));
+                cofre.getHistorico().add(timestamp() + " " + bundle.getString("historico.cofreCriado"));
                 cofre.salvar();
 
                 // Inicia .attempts com HMAC usando chave separada
@@ -754,21 +768,24 @@ public class TelaInicial extends JFrame {
                 }
                 Preferences.userRoot().node("s4f3c0d3s." + attemptsFile.getName()).putLong("tsUltimo", ts);
 
-                JOptionPane.showMessageDialog(this, bundle.getString("mensagem.cofreCriadoSucesso"), bundle.getString("titulo.sucesso"), JOptionPane.PLAIN_MESSAGE);
+                JOptionPane.showMessageDialog(this, bundle.getString("mensagem.cofreCriadoSucesso"),
+                        bundle.getString("titulo.sucesso"), JOptionPane.PLAIN_MESSAGE);
                 break;
 
             } catch (Exception ex) {
-                JOptionPane.showMessageDialog(this, bundle.getString("mensagem.erroCriarCofre"), bundle.getString("titulo.erro"), JOptionPane.PLAIN_MESSAGE);
+                JOptionPane.showMessageDialog(this, bundle.getString("mensagem.erroCriarCofre"),
+                        bundle.getString("titulo.erro"), JOptionPane.PLAIN_MESSAGE);
                 ex.printStackTrace();
                 break;
             }
         }
     }
-    
+
     private void importarCofre() {
         JFileChooser fileChooser = new JFileChooser();
         fileChooser.setDialogTitle(bundle.getString("titulo.selecionarCofreImportar"));
-        fileChooser.setFileFilter(new javax.swing.filechooser.FileNameExtensionFilter(bundle.getString("filtro.cofres"), "enc"));
+        fileChooser.setFileFilter(
+                new javax.swing.filechooser.FileNameExtensionFilter(bundle.getString("filtro.cofres"), "enc"));
         SwingUtilities.invokeLater(() -> {
             fileChooser.getRootPane().setDefaultButton(null);
         });
@@ -797,9 +814,9 @@ public class TelaInicial extends JFrame {
                 }
                 novoNome = novoNome.trim();
                 if (novoNome.isEmpty()) {
-                    JOptionPane.showMessageDialog(this, 
-                        bundle.getString("mensagem.nomeInvalido"),
-                        bundle.getString("titulo.erro"), JOptionPane.PLAIN_MESSAGE);
+                    JOptionPane.showMessageDialog(this,
+                            bundle.getString("mensagem.nomeInvalido"),
+                            bundle.getString("titulo.erro"), JOptionPane.PLAIN_MESSAGE);
                     continue; // Repete o input
                 }
                 nomeArquivo = novoNome.toLowerCase().replaceAll("[^a-zA-Z0-9_\\-]", "_") + ".enc";
@@ -831,22 +848,22 @@ public class TelaInicial extends JFrame {
 
         // Preparar ícones e estado de visibilidade
         boolean[] visivelImport = { false };
-        ImageIcon iconMostrarRaw  = new ImageIcon(getClass().getResource("/esconderTemaClaro.png"));
+        ImageIcon iconMostrarRaw = new ImageIcon(getClass().getResource("/esconderTemaClaro.png"));
         ImageIcon iconEsconderRaw = new ImageIcon(getClass().getResource("/verTemaClaro.png"));
-        ImageIcon iconeMostrar    = new ImageIcon(iconMostrarRaw.getImage().getScaledInstance(18, 18, Image.SCALE_SMOOTH));
-        ImageIcon iconeEsconder   = new ImageIcon(iconEsconderRaw.getImage().getScaledInstance(18, 18, Image.SCALE_SMOOTH));
+        ImageIcon iconeMostrar = new ImageIcon(iconMostrarRaw.getImage().getScaledInstance(18, 18, Image.SCALE_SMOOTH));
+        ImageIcon iconeEsconder = new ImageIcon(
+                iconEsconderRaw.getImage().getScaledInstance(18, 18, Image.SCALE_SMOOTH));
 
         // Realiza até 3 tentativas
         while (tentativas < 3 && !senhaValida) {
             // Cria o campo de senha com ícone de olho
             JPasswordField campoSenhaImport = new JPasswordField();
             JLayeredPane painelSenhaImport = criarPainelSenhaComOlho(
-                campoSenhaImport,
-                visivelImport,
-                0,
-                iconeMostrar,
-                iconeEsconder
-            );
+                    campoSenhaImport,
+                    visivelImport,
+                    0,
+                    iconeMostrar,
+                    iconeEsconder);
 
             JPanel content = new JPanel();
             content.setLayout(new BoxLayout(content, BoxLayout.Y_AXIS));
@@ -859,13 +876,13 @@ public class TelaInicial extends JFrame {
 
             // Exibe diálogo de senha
             int res = JOptionPane.showConfirmDialog(
-                this,
-                content,
-                bundle.getString("titulo.atencao"),
-                JOptionPane.OK_CANCEL_OPTION,
-                JOptionPane.PLAIN_MESSAGE
-            );
-            if (res != JOptionPane.OK_OPTION) return;
+                    this,
+                    content,
+                    bundle.getString("titulo.atencao"),
+                    JOptionPane.OK_CANCEL_OPTION,
+                    JOptionPane.PLAIN_MESSAGE);
+            if (res != JOptionPane.OK_OPTION)
+                return;
 
             char[] senhaArquivoChars = campoSenhaImport.getPassword();
             if (senhaArquivoChars.length == 0) {
@@ -876,10 +893,10 @@ public class TelaInicial extends JFrame {
                         JOptionPane.PLAIN_MESSAGE);
                 continue; // Não conta tentativa nem delay
             }
-            
+
             // Usuário digitou alguma coisa: marca o tempo de início
             long inicio = System.currentTimeMillis();
-            
+
             try {
                 // Tenta descriptografar o cofre
                 byte[] conteudo = Files.readAllBytes(arquivoSelecionado.toPath());
@@ -913,10 +930,10 @@ public class TelaInicial extends JFrame {
             // Agora o feedback (erro ou sucesso)
             if (!senhaValida && senhaArquivoChars.length > 0 && tentativas < 3) {
                 JOptionPane.showMessageDialog(this,
-                    bundle.getString("mensagem.tentativasRestantesImport")
-                          .replace("{0}", String.valueOf(3 - tentativas)),
-                    bundle.getString("titulo.erro"),
-                    JOptionPane.PLAIN_MESSAGE);
+                        bundle.getString("mensagem.tentativasRestantesImport")
+                                .replace("{0}", String.valueOf(3 - tentativas)),
+                        bundle.getString("titulo.erro"),
+                        JOptionPane.PLAIN_MESSAGE);
             }
             Arrays.fill(senhaArquivoChars, '\0');
         }
@@ -947,44 +964,45 @@ public class TelaInicial extends JFrame {
                 ex.printStackTrace();
             }
 
-
             if (senhaValida) {
                 CofreManager cofreTemp = new CofreManager(destino, chave, salt);
                 cofreTemp.getHistorico().add(timestamp() + " " + bundle.getString("historico.cofreImportado"));
                 cofreTemp.salvar();
                 JOptionPane.showMessageDialog(
-                    this,
-                    bundle.getString("mensagem.importadoSucesso"),
-                    bundle.getString("titulo.importacaoCompleta"),
-                    JOptionPane.PLAIN_MESSAGE
-                );
+                        this,
+                        bundle.getString("mensagem.importadoSucesso"),
+                        bundle.getString("titulo.importacaoCompleta"),
+                        JOptionPane.PLAIN_MESSAGE);
             } else {
                 JOptionPane.showMessageDialog(
-                    this,
-                    bundle.getString("mensagem.importadoParcial"),
-                    bundle.getString("titulo.importacaoParcial"),
-                    JOptionPane.PLAIN_MESSAGE
-                );
+                        this,
+                        bundle.getString("mensagem.importadoParcial"),
+                        bundle.getString("titulo.importacaoParcial"),
+                        JOptionPane.PLAIN_MESSAGE);
             }
 
         } catch (IOException e) {
-            // Erro na cópia do arquivo: aguarda até 3 segundos se necessário, depois exibe mensagem de erro
-            long elapsed = System.currentTimeMillis() - /* tempo do início da última tentativa */ 
-                           (tentativas > 0 ? (System.currentTimeMillis() - 0) : 0);
+            // Erro na cópia do arquivo: aguarda até 3 segundos se necessário, depois exibe
+            // mensagem de erro
+            long elapsed = System.currentTimeMillis() - /* tempo do início da última tentativa */
+                    (tentativas > 0 ? (System.currentTimeMillis() - 0) : 0);
             if (elapsed < 3000) {
-                try { Thread.sleep(3000 - elapsed); } catch (InterruptedException ie) { Thread.currentThread().interrupt(); }
+                try {
+                    Thread.sleep(3000 - elapsed);
+                } catch (InterruptedException ie) {
+                    Thread.currentThread().interrupt();
+                }
             }
             JOptionPane.showMessageDialog(
-                this, 
-                bundle.getString("erro.importarCofre"),
-                bundle.getString("titulo.erro"), 
-                JOptionPane.PLAIN_MESSAGE
-            );
+                    this,
+                    bundle.getString("erro.importarCofre"),
+                    bundle.getString("titulo.erro"),
+                    JOptionPane.PLAIN_MESSAGE);
         } catch (Exception e) {
             e.printStackTrace();
         }
     }
-    
+
     private String gerarNomeArquivoUnico(String nomeBase) {
         String base = nomeBase.trim().toLowerCase().replaceAll("[^a-zA-Z0-9_\\-]", "_");
         String nomeFinal = base;
@@ -1003,8 +1021,9 @@ public class TelaInicial extends JFrame {
             return LocalDateTime.now().format(FORMATADOR);
         }
     }
-    
-    public JLayeredPane criarPainelSenhaComOlho(JPasswordField campoSenha, boolean[] visivel, int index, ImageIcon iconeMostrar, ImageIcon iconeEsconder) {
+
+    public JLayeredPane criarPainelSenhaComOlho(JPasswordField campoSenha, boolean[] visivel, int index,
+            ImageIcon iconeMostrar, ImageIcon iconeEsconder) {
         int larguraCampo = 250;
         JLayeredPane layeredPane = new JLayeredPane();
         layeredPane.setPreferredSize(new Dimension(larguraCampo, 30));
@@ -1012,9 +1031,8 @@ public class TelaInicial extends JFrame {
         campoSenha.setBounds(0, 0, larguraCampo, 30);
         campoSenha.setBackground(Color.WHITE);
         campoSenha.setBorder(BorderFactory.createCompoundBorder(
-            BorderFactory.createLineBorder(Color.GRAY),
-            BorderFactory.createEmptyBorder(5, 5, 5, 28)
-        ));
+                BorderFactory.createLineBorder(Color.GRAY),
+                BorderFactory.createEmptyBorder(5, 5, 5, 28)));
 
         JButton botaoOlho = new JButton(iconeMostrar);
         botaoOlho.setBounds(larguraCampo - 30, 0, 30, 30);
@@ -1038,5 +1056,5 @@ public class TelaInicial extends JFrame {
         LookAndFeelUtils.loadAndSetDefaultFont("/fonts/segoeui.ttf", Font.PLAIN, 13f);
         SwingUtilities.invokeLater(TelaInicial::new);
     }
-    
+
 }
