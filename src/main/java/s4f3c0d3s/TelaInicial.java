@@ -1053,7 +1053,6 @@ public class TelaInicial extends JFrame {
     }
 
     public static void main(String[] args) {
-        LookAndFeelUtils.loadAndSetDefaultFont("/fonts/segoeui.ttf", Font.PLAIN, 13f);
         SwingUtilities.invokeLater(TelaInicial::new);
     }
 
